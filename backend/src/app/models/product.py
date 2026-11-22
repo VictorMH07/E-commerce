@@ -1,5 +1,5 @@
 from sqlalchemy import Boolean, Float, Integer, String, Text
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base
 
@@ -17,3 +17,4 @@ class Product(Base):
     category: Mapped[str] = mapped_column(String(100), nullable=False)
     stock: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+    order_items = relationship("OrderItem", back_populates="product")
