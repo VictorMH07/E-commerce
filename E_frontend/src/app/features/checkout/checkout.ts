@@ -17,15 +17,16 @@ export class Checkout {
   readonly shipping = 15000;
 
   orderConfirmed = false;
+  isSubmitting = false;
   orderData: any = null;
   orderNumber = '';
 
   orderDate = new Date();
   orderStatus = 'Pedido recibido';
 
-  private fb = inject(FormBuilder)
+  private fb = inject(FormBuilder);
 
-  checkoutForm = this.fb.group({
+  checkoutForm = this.fb.nonNullable.group({
     name: ['', Validators.required],
     email: ['', [Validators.required, Validators.email]],
     phone: ['', Validators.required],
@@ -34,7 +35,11 @@ export class Checkout {
     payment: ['', Validators.required],
   });
 
-  constructor(public cartService: CartService, private orderService: OrderService, public authService: AuthService) {
+  constructor(
+    public cartService: CartService,
+    private orderService: OrderService,
+    public authService: AuthService
+  ) {
     const currentUser = this.authService.currentUser();
 
     if (currentUser) {
@@ -49,39 +54,63 @@ export class Checkout {
     return this.cartService.totalPrice() + this.shipping;
   }
 
-  submitOrder(): void{
+  submitOrder(): void {
     if (this.checkoutForm.invalid) {
       this.checkoutForm.markAllAsTouched();
-      console.log('Formulario inválido');
       return;
     }
 
-    this.orderNumber = `EC-${Date.now()}`;
-    this.orderDate = new Date();
+    if (this.isSubmitting || this.cartService.items().length === 0) {
+      return;
+    }
 
-    this.orderData = {
-      orderNumber: this.orderNumber,
-      date: this.orderDate,
-      status: this.orderStatus,
-      customer: this.checkoutForm.value,
-      items: this.cartService.items(),
-      subtotal: this.cartService.totalPrice(),
-      shipping: this.shipping,
-      total: this.total
+    this.isSubmitting = true;
+
+    const order = {
+      customer: this.checkoutForm.getRawValue(),
+      items: this.cartService.items().map(item => ({
+        product_id: item.product.id,
+        quantity: item.quantity
+      }))
     };
 
-    this.orderService.addOrder(this.orderData);
+    this.orderService.createOrder(order).subscribe({
+      next: (response) => {
+        this.orderNumber = response.order_number;
+        this.orderDate = new Date(response.created_at);
+        this.orderStatus = response.status;
 
-    console.log('Pedido válido');
-    console.log(this.orderData);
+        this.orderData = {
+          orderNumber: response.order_number,
+          date: this.orderDate,
+          status: response.status,
+          customer: order.customer,
+          items: this.cartService.items(),
+          subtotal: response.subtotal,
+          shipping: response.shipping,
+          total: response.total
+        };
 
-    this.cartService.clearCart();
+        this.cartService.clearCart();
 
-    this.orderConfirmed = true;
+        this.orderConfirmed = true;
+        this.isSubmitting = false;
+      },
+
+      error: (error) => {
+        console.error('Error al registrar el pedido:', error);
+        this.isSubmitting = false;
+
+        alert(
+          error.error?.detail ||
+          'No se pudo registrar el pedido. Intenta nuevamente.'
+        );
+      }
+    });
   }
 
   getPaymentMethodName(payment: string): string {
-    switch(payment) {
+    switch (payment) {
       case 'card':
         return 'Tarjeta de crédito o débito';
 

@@ -1,9 +1,9 @@
 import { Component, computed } from '@angular/core';
 import { CurrencyPipe, DatePipe } from '@angular/common';
+import { RouterLink } from '@angular/router';
 
 import { OrderService } from '../../services/order.service';
 import { AuthService } from '../../services/auth.service';
-import { RouterLink } from "@angular/router";
 
 @Component({
   selector: 'app-orders',
@@ -12,28 +12,27 @@ import { RouterLink } from "@angular/router";
   styleUrl: './orders.css',
 })
 export class Orders {
-  constructor(public orderService: OrderService, public authService: AuthService) {}
+  constructor(
+    public orderService: OrderService,
+    public authService: AuthService
+  ) {}
 
   readonly myOrders = computed(() => {
-    const currentUser = this.authService.currentUser();
-
-    if (!currentUser) {
+    if (!this.authService.currentUser()) {
       return [];
     }
 
-    return this.orderService.orders().filter(
-      order => order.customer.email === currentUser.email
-    );
+    return this.orderService.orders();
   });
 
   getCityName(city: string): string {
     switch (city) {
       case 'ipiales': return 'Ipiales';
       case 'pasto': return 'Pasto';
-      case 'bogota': return 'Bogota';
+      case 'bogota': return 'Bogotá';
       case 'cali': return 'Cali';
-      case 'medellin': return 'Medellin';
-      default: return city
+      case 'medellin': return 'Medellín';
+      default: return city;
     }
   }
 
@@ -42,7 +41,7 @@ export class Orders {
       case 'card': return 'Tarjeta de crédito o débito';
       case 'pse': return 'PSE';
       case 'cash': return 'Pago contraentrega';
-      default: return payment
+      default: return payment;
     }
   }
 }

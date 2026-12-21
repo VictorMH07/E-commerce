@@ -1,29 +1,51 @@
 <div class="container py-4">
-    @if (order) {
+
+    @if (loading()) {
+        <div class="alert alert-info">
+            Cargando información del pedido...
+        </div>
+    }
+    @else if (errorMessage()) {
+        <div class="alert alert-warning">
+            {{ errorMessage() }}
+        </div>
+
+        <a routerLink="/orders" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-2"></i>
+            Volver a mis pedidos
+        </a>
+    }
+    @else if (order(); as order) {
+
         <div class="d-flex justify-content-between align-items-center mb-4">
             <div>
                 <h2>Detalle del pedido</h2>
                 <p class="text-muted mb-0">
-                    Pedido {{ order.orderNumber }}
+                    Pedido {{ order.order_number }}
                 </p>
             </div>
+
             <span class="badge bg-success">
-                {{ order.status}}
+                {{ order.status }}
             </span>
         </div>
 
-        <!-- Informacón del pedido -->
+        <!-- Información del pedido -->
         <div class="card shadow-sm mb-4">
             <div class="card-body">
                 <h5 class="mb-3">Información del pedido</h5>
+
                 <p class="mb-1">
-                    <strong>Número:</strong> {{ order.orderNumber}}
+                    <strong>Número:</strong> {{ order.order_number }}
                 </p>
+
                 <p class="mb-1">
-                    <strong>Fecha:</strong> {{ order.date | date:'dd/MM/yyyy HH:mm' }}
+                    <strong>Fecha:</strong>
+                    {{ order.created_at | date:'dd/MM/yyyy HH:mm' }}
                 </p>
+
                 <p class="mb-0">
-                    <strong>Estado:</strong> {{ order.status}}
+                    <strong>Estado:</strong> {{ order.status }}
                 </p>
             </div>
         </div>
@@ -32,18 +54,21 @@
         <div class="card shadow-sm mb-4">
             <div class="card-body">
                 <h5 class="mb-3">Productos</h5>
-                @for (item of order.items; track item.product.id) {
+
+                @for (item of order.items; track item.id) {
                     <div class="d-flex justify-content-between align-items-center border-bottom py-3">
                         <div>
                             <h6 class="mb-1">
-                                {{ item.product.name }}
+                                {{ item.product_name }}
                             </h6>
+
                             <small class="text-muted">
                                 Cantidad: {{ item.quantity }}
                             </small>
                         </div>
+
                         <strong>
-                            {{ item.product.price * item.quantity | currency:'COP':'symbol':'1.0-0' }}
+                            {{ item.unit_price * item.quantity | currency:'COP':'symbol':'1.0-0' }}
                         </strong>
                     </div>
                 }
@@ -54,23 +79,30 @@
         <div class="card shadow-sm mb-4">
             <div class="card-body">
                 <h5 class="mb-3">Datos de entrega</h5>
+
                 <p class="mb-1">
-                    <strong>Nombre:</strong> {{ order.customer.name }}
+                    <strong>Nombre:</strong> {{ order.customer_name }}
                 </p>
+
                 <p class="mb-1">
-                    <strong>Correo:</strong> {{ order.customer.email }}
+                    <strong>Correo:</strong> {{ order.customer_email }}
                 </p>
+
                 <p class="mb-1">
-                    <strong>Teléfono:</strong> {{ order.customer.phone }}
+                    <strong>Teléfono:</strong> {{ order.customer_phone }}
                 </p>
+
                 <p class="mb-1">
-                    <strong>Dirección:</strong> {{ order.customer.address }}
+                    <strong>Dirección:</strong> {{ order.shipping_address }}
                 </p>
+
                 <p class="mb-1">
-                    <strong>Ciudad:</strong> {{ getCityName(order.customer.city) }}
+                    <strong>Ciudad:</strong> {{ getCityName(order.shipping_city) }}
                 </p>
+
                 <p class="mb-1">
-                    <strong>Forma de pago:</strong> {{ getPaymentMethodName(order.customer.payment) }}
+                    <strong>Forma de pago:</strong>
+                    {{ getPaymentMethodName(order.payment_method) }}
                 </p>
             </div>
         </div>
@@ -79,12 +111,14 @@
         <div class="card shadow-sm mb-4">
             <div class="card-body">
                 <h5 class="mb-3">Resumen del pedido</h5>
+
                 <div class="d-flex justify-content-between mb-2">
                     <span>Subtotal:</span>
                     <span>
                         {{ order.subtotal | currency:'COP':'symbol':'1.0-0' }}
                     </span>
                 </div>
+
                 <div class="d-flex justify-content-between mb-2">
                     <span>Envío:</span>
                     <span>
@@ -102,15 +136,7 @@
                 </div>
             </div>
         </div>
-        <a routerLink="/orders" class="btn btn-outline-secondary">
-            <i class="bi bi-arrow-left me-2"></i>
-            Volver a mis pedidos
-        </a>
-    }
-    @else {
-        <div class="alert alert-warning">
-            No se encontró el pedido.
-        </div>
+
         <a routerLink="/orders" class="btn btn-outline-secondary">
             <i class="bi bi-arrow-left me-2"></i>
             Volver a mis pedidos

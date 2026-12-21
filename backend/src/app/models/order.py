@@ -5,6 +5,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base
 
+
 class Order(Base):
     __tablename__ = "orders"
 
@@ -18,6 +19,16 @@ class Order(Base):
         String(50), unique=True, index=True, nullable=False
     )
 
+    customer_name: Mapped[str] = mapped_column(String(150), nullable=False)
+    customer_email: Mapped[str] = mapped_column(String(150), nullable=False)
+    customer_phone: Mapped[str] = mapped_column(String(30), nullable=False)
+
+    shipping_address: Mapped[str] = mapped_column(String(255), nullable=False)
+    shipping_city: Mapped[str] = mapped_column(String(100), nullable=False)
+    payment_method: Mapped[str] = mapped_column(String(30), nullable=False)
+
+    subtotal: Mapped[float] = mapped_column(Float, nullable=False)
+    shipping: Mapped[float] = mapped_column(Float, nullable=False)
     total: Mapped[float] = mapped_column(Float, nullable=False)
 
     status: Mapped[str] = mapped_column(
